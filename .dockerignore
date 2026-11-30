@@ -1,0 +1,56 @@
+# Docker ignore file
+# Prevents sending unnecessary files to Docker build context
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Test artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.egg-info/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Sensitive files
+.env
+*.env
+
+# Local database (data is provided via volume at runtime)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Documentation (not needed in image)
+*.md
+DEPLOYMENT_GUIDE.md
+README.md
+
+# Infrastructure configs (not needed in image)
+infrastructure/
+
+# CI
+.github/

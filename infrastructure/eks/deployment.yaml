@@ -1,0 +1,116 @@
+# ============================================================
+# infrastructure/eks/deployment.yaml
+# ============================================================
+# Kubernetes Deployment for the Student CRUD Application.
+#
+# IMPORTANT – SQLite and Kubernetes:
+#   SQLite is a file-based database. When running multiple pod
+#   replicas, each pod would have its own SQLite file, causing
+#   data inconsistency. Therefore:
+#
+#   Option A (Demo – single replica with PVC): Use replicas: 1
+#     and a PersistentVolumeClaim. This is what this file does.
+#     Simple, works great for demos.
+#
+#   Option B (Scalable – PostgreSQL): Switch DATABASE_URL to
+#     a PostgreSQL RDS endpoint and increase replicas.
+#     See the README for PostgreSQL configuration.
+#
+# Replace YOUR_ACCOUNT_ID and YOUR_REGION with real values.
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-crud-app
+  namespace: student-crud
+  labels:
+    app: student-crud-app
+    version: "1.0.0"
+spec:
+  # Single replica for SQLite. Increase only when using PostgreSQL.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: student-crud-app
+  strategy:
+    type: Recreate   # Required for single-replica with PVC (avoids two pods mounting the same volume)
+  template:
+    metadata:
+      labels:
+        app: student-crud-app
+    spec:
+      containers:
+        - name: student-crud-app
+          # Replace with your actual ECR image URI
+          image: YOUR_ACCOUNT_ID.dkr.ecr.YOUR_REGION.amazonaws.com/student-crud-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////app/data/students.db"
+            - name: STORAGE_BACKEND
+              value: "local"
+            # Uncomment and set for S3 integration:
+            # - name: AWS_REGION
+            #   value: "us-east-1"
+            # - name: AWS_S3_BUCKET
+            #   value: "your-s3-bucket-name"
+
+          # Volume mount for persistent SQLite database
+          volumeMounts:
+            - name: sqlite-data
+              mountPath: /app/data
+
+          # Resource requests and limits – sized for t3.small demo node
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Liveness probe – restart the pod if the app becomes unresponsive
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Readiness probe – only send traffic when DB is reachable
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+      # Volume: PersistentVolumeClaim for SQLite data
+      volumes:
+        - name: sqlite-data
+          persistentVolumeClaim:
+            claimName: student-sqlite-pvc
+
+---
+# PersistentVolumeClaim – requests 1 GB of storage from EKS (EBS)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: student-sqlite-pvc
+  namespace: student-crud
+spec:
+  accessModes:
+    - ReadWriteOnce   # EBS volumes support single-node access only
+  storageClassName: gp2   # Default EKS storage class (AWS EBS gp2)
+  resources:
+    requests:
+      storage: 1Gi

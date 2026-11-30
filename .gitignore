@@ -1,0 +1,70 @@
+# ============================================================
+# .gitignore – Student CRUD Application
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+*.manifest
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+ENV/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+nosetests.xml
+test-results/
+
+# Databases – never commit the SQLite file
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Environment / secrets
+.env
+*.env
+!.env.example
+
+# Docker
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AWS
+.aws/credentials
+aws-credentials.json

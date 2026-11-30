@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student CRUD Application</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="app-header">
+  <div>
+    <h1>🎓 Student Management System</h1>
+    <div class="subtitle">AWS Demo Application · FastAPI + SQLite</div>
+  </div>
+  <div class="header-badge">CRUD Demo</div>
+</header>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="app-container">
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="label">Total Students</div>
+      <div class="value" id="totalCount">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Search Results</div>
+      <div class="value" id="searchCount">–</div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <span class="icon">🔍</span>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by name or email…"
+        autocomplete="off"
+      />
+    </div>
+    <button class="btn btn-primary" id="addStudentBtn">➕ Add Student</button>
+  </div>
+
+  <!-- Table card -->
+  <div class="table-card">
+    <div class="table-scroll">
+      <table id="studentsTable" aria-label="Students">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Age</th>
+            <th>Course</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTableBody">
+          <!-- Rows injected by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<!-- ============================================================
+     ADD / EDIT STUDENT MODAL
+     ============================================================ -->
+<div class="modal-backdrop" id="studentModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Student</h2>
+      <button class="modal-close" id="closeStudentModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="studentForm" novalidate>
+        <input type="hidden" id="studentId" />
+
+        <div class="form-group">
+          <label for="fieldName">Full Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="fieldName" placeholder="e.g. Alice Johnson" autocomplete="off" />
+          <div class="error-msg" id="errName">Name must be at least 2 characters.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldEmail">Email Address <span style="color:var(--danger)">*</span></label>
+          <input type="email" id="fieldEmail" placeholder="e.g. alice@example.com" autocomplete="off" />
+          <div class="error-msg" id="errEmail">Please enter a valid email address.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldAge">Age <span style="color:var(--danger)">*</span></label>
+          <input type="number" id="fieldAge" placeholder="e.g. 21" min="1" max="120" />
+          <div class="error-msg" id="errAge">Age must be between 1 and 120.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldCourse">Course <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="fieldCourse" placeholder="e.g. Computer Science" autocomplete="off" />
+          <div class="error-msg" id="errCourse">Course must be at least 2 characters.</div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelStudentModal">Cancel</button>
+      <button class="btn btn-primary" id="submitStudentBtn">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW STUDENT DETAIL MODAL
+     ============================================================ -->
+<div class="modal-backdrop" id="detailModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailTitle">Student Details</h2>
+      <button class="modal-close" id="closeDetailModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" id="detailGrid"><!-- injected --></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="closeDetailBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DELETE CONFIRMATION MODAL
+     ============================================================ -->
+<div class="modal-backdrop confirm-modal" id="confirmModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="confirmTitle">Confirm Delete</h2>
+      <button class="modal-close" id="closeConfirmModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage">Are you sure you want to delete this student? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts --------------------------------------------------- -->
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
